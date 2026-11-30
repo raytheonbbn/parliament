@@ -747,7 +747,7 @@ function loadIndexes() {
 }
 
 function loadTrackers() {
-	fetch("tracker", { headers: { Accept: "application/json" } })
+	return fetch("tracker", { headers: { Accept: "application/json" } })
 		.then((response) => response.json())
 		.then((data) => {
 			state.trackers = data || [];
