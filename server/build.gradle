@@ -234,6 +234,9 @@ tasks.named('build') {
 
 // ===============================
 
+// Create cross-platform image:
+// docker build --platform linux/amd64 -t your-image-name:tag .
+
 // See docker.md for instructions:
 task buildDockerImage(type:Exec) {
 	workingDir = rootProject.ext.targetDir

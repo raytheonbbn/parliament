@@ -135,7 +135,7 @@ pmnt::KbDisposition pmnt::KbInstance::determineDisposition(
 	const KbConfig& config, bool throwIfIndeterminate)
 {
 	bool uriTblExists		= is_regular_file(config.uriTableFilePath());
-	bool uriToIntExists	= is_regular_file(config.uriToIntFilePath());
+	bool uriToIntExists	= is_directory(config.uriToIntFilePath());
 	bool stmtTblExists	= is_regular_file(config.stmtFilePath());
 	bool rsrcTblExists	= is_regular_file(config.rsrcFilePath());
 
