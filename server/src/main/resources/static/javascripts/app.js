@@ -940,9 +940,10 @@ function sparqlBindingView(binding) {
 	} else if (value.localName === "bnode") {
 		display = explorerValue = `_:${lexical}`;
 	} else if (value.localName === "literal") {
-		display = explorerValue = `"${lexical}"`;
+		display = `"${lexical}"`;
 		if (value.hasAttribute("datatype")) display += `^^<${value.getAttribute("datatype")}>`;
 		if (value.hasAttribute("xml:lang")) display += `@${value.getAttribute("xml:lang")}`;
+		explorerValue = display;
 	}
 	return h("a", { href: `#/explore?value=${encodeURIComponent(explorerValue)}` }, display);
 }
