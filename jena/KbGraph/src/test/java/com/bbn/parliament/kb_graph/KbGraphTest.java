@@ -12,11 +12,14 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.Map;
 import java.util.StringTokenizer;
+import java.util.stream.Stream;
 
+import org.apache.jena.datatypes.xsd.XSDDatatype;
 import org.apache.jena.graph.Graph;
 import org.apache.jena.graph.GraphMemFactory;
 import org.apache.jena.graph.GraphUtil;
 import org.apache.jena.graph.Node;
+import org.apache.jena.graph.NodeFactory;
 import org.apache.jena.graph.Node_Literal;
 import org.apache.jena.graph.Triple;
 import org.apache.jena.query.QueryExecution;
@@ -32,6 +35,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import com.bbn.parliament.core.jni.KbConfig;
 import com.bbn.parliament.core.jni.KbInstance;
@@ -75,6 +79,35 @@ public class KbGraphTest {
 
 		assertTrue(obj instanceof Node_Literal);
 		assertEquals("en", ((Node_Literal) obj).getLiteralLanguage());
+	}
+
+	private static Stream<Node> literalsWithSpecialChars() {
+		return Stream.of(
+			NodeFactory.createLiteral("say \"hi\""),
+			NodeFactory.createLiteral("\""),
+			NodeFactory.createLiteral("C:\\temp\\"),
+			NodeFactory.createLiteral("backslash and quote \\\" together"),
+			NodeFactory.createLiteral("it's \"quoted\"@en^^x"),
+			NodeFactory.createLiteral("dire \"bonjour\"", "fr"),
+			NodeFactory.createLiteral("{\"a\": 1}", XSDDatatype.XSDtoken));
+	}
+
+	/** Check that a literal comes back from the store exactly as it was added */
+	@ParameterizedTest
+	@MethodSource("literalsWithSpecialChars")
+	public void testLiteralRoundTrip(Node literal) {
+		Graph g = getGraph();
+		Node s = NodeFactory.createURI("http://example.org/#s");
+		Node p = NodeFactory.createURI("http://example.org/#p");
+		g.add(Triple.create(s, p, literal));
+
+		Node fromStore = g.find(s, p, Node.ANY).next().getObject();
+		assertEquals(literal, fromStore);
+		assertTrue(g.contains(s, p, fromStore));
+
+		// Adding the literal that came from the store must not create a new statement
+		g.add(Triple.create(s, p, fromStore));
+		assertEquals(1, g.find(s, p, Node.ANY).toList().size());
 	}
 
 	public static void main(String[] args) {

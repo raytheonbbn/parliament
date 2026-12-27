@@ -346,6 +346,9 @@ public class KbGraph extends GraphBase implements KbUnionableGraph, AutoCloseabl
 		} else {
 			lexicalForm = literal.substring(1, quoteIndex);
 		}
+		// Undo the escaping of double quotes done by Node.toString(), which
+		// NodeUtil.getStringRepresentation() uses to store the literal
+		lexicalForm = lexicalForm.replace("\\\"", "\"");
 		if (!datatype.equals("")) {
 			result = NodeFactory.createLiteral(lexicalForm, lang, NodeFactory.getType(datatype));
 		} else if (!lang.equals("")) {

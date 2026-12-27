@@ -146,6 +146,9 @@ public class NTriplesUtil {
 				} else if (startDtIdx != -1) {
 					// Get datatype
 					String datatype = nTriplesLiteral.substring(startDtIdx + 2);
+					if (datatype.startsWith("<") && datatype.endsWith(">")) {
+						datatype = unescapeString(datatype.substring(1, datatype.length() - 1));
+					}
 					return model.createTypedLiteral(label, datatype);
 				} else {
 					return model.createLiteral(label);
@@ -229,14 +232,16 @@ public class NTriplesUtil {
 		result.append(escapeString(lit.getString()));
 		result.append("\"");
 
-		if (lit.getDatatype() != null) {
-			// Append the literal's datatype
-			result.append("^^");
-			result.append(toNTriplesStringUri(lit.getDatatypeURI()));
-		} else if ((lit.getLanguage() != null) && (!"".equals(lit.getLanguage()))) {
+		// Check the language first, because a language-tagged literal also has
+		// a datatype (rdf:langString)
+		if ((lit.getLanguage() != null) && (!"".equals(lit.getLanguage()))) {
 			// Append the literal's language
 			result.append("@");
 			result.append(lit.getLanguage());
+		} else if (lit.getDatatype() != null) {
+			// Append the literal's datatype
+			result.append("^^");
+			result.append(toNTriplesStringUri(lit.getDatatypeURI()));
 		}
 
 		return result.toString();
@@ -296,9 +301,9 @@ public class NTriplesUtil {
 			} else if (c == '\'') {
 				result.append("\\\'");
 			} else if (c == '\b') {
-				result.append("\\\b");
+				result.append("\\b");
 			} else if (c == '\f') {
-				result.append("\\\f");
+				result.append("\\f");
 			} else if (
 				cInt >= 0x0 && cInt <= 0x8 ||
 				cInt == 0xB || cInt == 0xC ||
