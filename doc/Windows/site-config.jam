@@ -119,6 +119,28 @@ alias BoostAtomic
 		<dll-path>$(BoostLibDir)
 	;
 
+alias BoostCharConv
+	:	# no sources
+	:	$(BoostA64DyDbgLibPfx)charconv$(BoostA64DyDbgLibSfx)
+		$(BoostA64DyRlsLibPfx)charconv$(BoostA64DyRlsLibSfx)
+		$(BoostA64StDbgLibPfx)charconv$(BoostA64StDbgLibSfx)
+		$(BoostA64StRlsLibPfx)charconv$(BoostA64StRlsLibSfx)
+		$(BoostX64DyDbgLibPfx)charconv$(BoostX64DyDbgLibSfx)
+		$(BoostX64DyRlsLibPfx)charconv$(BoostX64DyRlsLibSfx)
+		$(BoostX64StDbgLibPfx)charconv$(BoostX64StDbgLibSfx)
+		$(BoostX64StRlsLibPfx)charconv$(BoostX64StRlsLibSfx)
+		$(BoostX32DyDbgLibPfx)charconv$(BoostX32DyDbgLibSfx)
+		$(BoostX32DyRlsLibPfx)charconv$(BoostX32DyRlsLibSfx)
+		$(BoostX32StDbgLibPfx)charconv$(BoostX32StDbgLibSfx)
+		$(BoostX32StRlsLibPfx)charconv$(BoostX32StRlsLibSfx)
+	:	# no default build
+	:	<include>$(BoostDir)
+		<link>shared:<define>BOOST_CHARCONV_DYN_LINK
+		<define>_SCL_SECURE_NO_WARNINGS
+		<library-path>$(BoostLibDir)
+		<dll-path>$(BoostLibDir)
+	;
+
 alias BoostChrono
 	:	# no sources
 	:	$(BoostA64DyDbgLibPfx)chrono$(BoostA64DyDbgLibSfx)
@@ -136,28 +158,6 @@ alias BoostChrono
 	:	# no default build
 	:	<include>$(BoostDir)
 		<link>shared:<define>BOOST_CHRONO_DYN_LINK
-		<define>_SCL_SECURE_NO_WARNINGS
-		<library-path>$(BoostLibDir)
-		<dll-path>$(BoostLibDir)
-	;
-
-alias BoostContainer	# Used by Boost.JSON
-	:	# no sources
-	:	$(BoostA64DyDbgLibPfx)container$(BoostA64DyDbgLibSfx)
-		$(BoostA64DyRlsLibPfx)container$(BoostA64DyRlsLibSfx)
-		$(BoostA64StDbgLibPfx)container$(BoostA64StDbgLibSfx)
-		$(BoostA64StRlsLibPfx)container$(BoostA64StRlsLibSfx)
-		$(BoostX64DyDbgLibPfx)container$(BoostX64DyDbgLibSfx)
-		$(BoostX64DyRlsLibPfx)container$(BoostX64DyRlsLibSfx)
-		$(BoostX64StDbgLibPfx)container$(BoostX64StDbgLibSfx)
-		$(BoostX64StRlsLibPfx)container$(BoostX64StRlsLibSfx)
-		$(BoostX32DyDbgLibPfx)container$(BoostX32DyDbgLibSfx)
-		$(BoostX32DyRlsLibPfx)container$(BoostX32DyRlsLibSfx)
-		$(BoostX32StDbgLibPfx)container$(BoostX32StDbgLibSfx)
-		$(BoostX32StRlsLibPfx)container$(BoostX32StRlsLibSfx)
-	:	# no default build
-	:	<include>$(BoostDir)
-		<link>shared:<define>BOOST_CONTAINER_DYN_LINK
 		<define>_SCL_SECURE_NO_WARNINGS
 		<library-path>$(BoostLibDir)
 		<dll-path>$(BoostLibDir)

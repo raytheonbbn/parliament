@@ -74,16 +74,6 @@ alias BoostChrono
 	:	<include>$(BoostDir)
 	;
 
-alias BoostContainer	# Used by Boost.JSON
-	:	# no sources
-	:	$(BoostDyDbgLibPfx)container$(BoostDyDbgLibSfx)
-		$(BoostDyRlsLibPfx)container$(BoostDyRlsLibSfx)
-		$(BoostStDbgLibPfx)container$(BoostStDbgLibSfx)
-		$(BoostStRlsLibPfx)container$(BoostStRlsLibSfx)
-	:	# no default build
-	:	<include>$(BoostDir)
-	;
-
 alias BoostDateTime
 	:	# no sources
 	:	$(BoostDyDbgLibPfx)date_time$(BoostDyDbgLibSfx)
@@ -180,7 +170,7 @@ alias JavaJNI
 
 alias rocksdb
 	:	# no sources
-	:	<link>shared:<source>$(rocksdbDir)/lib/librocksdb.11.1.dylib
+	:	<link>shared:<source>$(rocksdbDir)/lib/librocksdb.11.14.dylib
 		<link>static:<source>$(rocksdbDir)/lib/librocksdb.a
 	:	# no default build
 	:	<include>$(rocksdbDir)/include

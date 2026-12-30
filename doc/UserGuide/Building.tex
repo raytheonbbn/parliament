@@ -27,7 +27,7 @@ You will need an appropriate C++ compiler for each operating system on which you
 		\midrule
 		Windows 11 for Intel & Visual Studio 2022 (Visual C++ 14.3) & msvc \\
 		\midrule
-		Mac OS X 26.7 Tahoe & Xcode 27.2 & clang \\
+		Mac OS X 26.7 Tahoe & Xcode 27.3 & clang \\
 		\midrule
 		Ubuntu 26 for ARM & GCC 15.2 & gcc \\
 		\midrule
@@ -107,12 +107,12 @@ Snappy\urlcite{https://github.com/google/snappy} is an optional dependency of Ro
 \subsubsection{Building GFlags}
 \label{sec:BuildingGFlags}
 
-Download GFlags\urlcite{https://gflags.github.io/gflags/} version 2.3.0 and then execute these commands:
+Download GFlags\urlcite{https://gflags.github.io/gflags/} version 2.3.1 and then execute these commands:
 
 {\small\begin{verbatim}
-tar xf gflags-2.3.0.tar.gz
-cd gflags-2.3.0
-cmake -S . -B build-cmake -DCMAKE_INSTALL_PREFIX=/opt/gflags-2.3.0 \
+tar xf gflags-2.3.1.tar.gz
+cd gflags-2.3.1
+cmake -S . -B build-cmake -DCMAKE_INSTALL_PREFIX=/opt/gflags-2.3.1 \
    -DBUILD_SHARED_LIBS=ON -DBUILD_STATIC_LIBS=ON \
    -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
 cd build-cmake
@@ -123,27 +123,27 @@ sudo make install
 \subsubsection{Building LZ4}
 \label{sec:BuildingLZ4}
 
-Download LZ4\urlcite{https://github.com/lz4/lz4} version 1.10.0 and then execute these commands:
+Download LZ4\urlcite{https://github.com/lz4/lz4} version 1.12.0 and then execute these commands:
 
 {\small\begin{verbatim}
-tar xf lz4-1.10.0.tar.gz
-cd lz4-1.10.0
-make PREFIX=/opt/lz4-1.10.0 CFLAGS="-arch x86_64 -arch arm64" \
+tar xf lz4-1.12.0.tar.gz
+cd lz4-1.12.0
+make PREFIX=/opt/lz4-1.12.0 CFLAGS="-arch x86_64 -arch arm64" \
    LDFLAGS="-arch x86_64 -arch arm64 -dynamiclib"
-sudo make install PREFIX=/opt/lz4-1.10.0
+sudo make install PREFIX=/opt/lz4-1.12.0
 \end{verbatim}}
 
 \subsubsection{Building ZStd}
 \label{sec:BuildingZStd}
 
-Download ZStd\urlcite{https://github.com/facebook/zstd} version 1.5.7 and then execute these commands:
+Download ZStd\urlcite{https://github.com/facebook/zstd} version 1.6.0 and then execute these commands:
 
 {\small\begin{verbatim}
-untar xf zstd-1.5.7.tar.gz
-cd zstd-1.5.7
-make PREFIX=/opt/zstd-1.5.7 CFLAGS="-arch x86_64 -arch arm64" \
+untar xf zstd-1.6.0.tar.gz
+cd zstd-1.6.0
+make PREFIX=/opt/zstd-1.6.0 CFLAGS="-arch x86_64 -arch arm64" \
    LDFLAGS="-arch x86_64 -arch arm64 -dynamiclib"
-sudo make install PREFIX=/opt/zstd-1.5.7
+sudo make install PREFIX=/opt/zstd-1.6.0
 \end{verbatim}}
 
 \subsubsection{Building RocksDB Itself}
@@ -151,13 +151,13 @@ sudo make install PREFIX=/opt/zstd-1.5.7
 
 Define the following environment variables so that the builds can find the headers and libraries:
 {\small\begin{verbatim}
-export GFLAGS_HOME=/opt/gflags-2.3.0
-export LZ4_HOME=/opt/lz4-1.10.0
+export GFLAGS_HOME=/opt/gflags-2.3.1
+export LZ4_HOME=/opt/lz4-1.12.0
 export ROCKSDB_HOME=/opt/rocksdb-«ver»
-export ZSTD_HOME=/opt/zstd-1.5.7
+export ZSTD_HOME=/opt/zstd-1.6.0
 \end{verbatim}}
 
-Now download and expand the source code archive for RocksDB version \rocksdbversion{} from the releases page of the RocksDB GitHub site\urlcite{https://github.com/facebook/rocksdb/releases}. Change line 1541 of util/compression.cc from this:
+Now download and expand the source code archive for RocksDB version \rocksdbversion{} from the releases page of the RocksDB GitHub site\urlcite{https://github.com/facebook/rocksdb/releases}. Change line 1579 of util/compression.cc from this:
 
 {\small\begin{verbatim}
 Status ExtractUncompressedSize(Args& args) override {
@@ -170,20 +170,36 @@ Status ExtractUncompressedSize([[maybe_unused]] Args& args) \
    override {
 \end{verbatim}}
 
-On lines 292, 307, 317, 327, 340, 353, 366, and 381 of the file \path|build_tools/build_detect_platform|, replace ``-x'' with ``-c -x''. In addition, on line 381 replace ``-o /dev/null'' with ``-o test.o''.
+On lines 337, 352, 362, 372, 385, 398, 411, and 426 of the file \path|build_tools/build_detect_platform|, replace ``-x'' with ``-c -x''. In addition, on line 426 replace ``-o /dev/null'' with ``-o test.o''.
 
-Comment out lines 355, 356, 360, 363, and 364 of \path|Makefile| by prefixing them with \texttt{\#}.
+Comment out lines 365, 366, 369, 372, and 373 of \path|Makefile| by prefixing them with \texttt{\#}. These lines are the inner two \texttt{\#if}s and their matching \texttt{\#endif}s and the \texttt{DISABLE\_JEMALLOC} line in between.
 
-Execute these commands:
+Execute these commands (line breaks added for readability):
 
 {\small\begin{verbatim}
-make static_lib shared_lib PREFIX=/opt/rocksdb-«ver» \
-   SKIP_DEPENDS=1 EXTRA_CXXFLAGS="-arch x86_64 -arch arm64 \
-   -I${GFLAGS_HOME}/include -I${LZ4_HOME}/include \
-   -I${ZSTD_HOME}/include" EXTRA_LDFLAGS="-arch x86_64 -arch arm64 \
-   -dynamiclib -L${GFLAGS_HOME}/lib -L${LZ4_HOME}/lib \
+make static_lib PREFIX=/opt/rocksdb-«ver» SKIP_DEPENDS=1
+   EXTRA_CXXFLAGS="-arch x86_64 -arch arm64 -I${GFLAGS_HOME}/include
+   -I${LZ4_HOME}/include -I${ZSTD_HOME}/include"
+   EXTRA_LDFLAGS="-arch x86_64 -arch arm64 -dynamiclib
+   -L${GFLAGS_HOME}/lib -L${LZ4_HOME}/lib -L${ZSTD_HOME}/lib"
+sudo make static_lib install PREFIX=/opt/rocksdb-«ver»
+   SKIP_DEPENDS=1 EXTRA_CXXFLAGS="-arch x86_64 -arch arm64
+   -I${GFLAGS_HOME}/include -I${LZ4_HOME}/include
+   -I${ZSTD_HOME}/include" EXTRA_LDFLAGS="-arch x86_64 -arch arm64
+   -dynamiclib -L${GFLAGS_HOME}/lib -L${LZ4_HOME}/lib
    -L${ZSTD_HOME}/lib"
-sudo make install PREFIX=/opt/rocksdb-«ver» SKIP_DEPENDS=1
+make clean
+make shared_lib PREFIX=/opt/rocksdb-«ver» SKIP_DEPENDS=1
+   EXTRA_CXXFLAGS="-arch x86_64 -arch arm64 -I${GFLAGS_HOME}/include
+   -I${LZ4_HOME}/include -I${ZSTD_HOME}/include"
+   EXTRA_LDFLAGS="-arch x86_64 -arch arm64 -dynamiclib
+   -L${GFLAGS_HOME}/lib -L${LZ4_HOME}/lib -L${ZSTD_HOME}/lib"
+sudo make shared_lib install PREFIX=/opt/rocksdb-«ver»
+   SKIP_DEPENDS=1 EXTRA_CXXFLAGS="-arch x86_64 -arch arm64
+   -I${GFLAGS_HOME}/include -I${LZ4_HOME}/include
+   -I${ZSTD_HOME}/include" EXTRA_LDFLAGS="-arch x86_64 -arch arm64
+   -dynamiclib -L${GFLAGS_HOME}/lib -L${LZ4_HOME}/lib
+   -L${ZSTD_HOME}/lib"
 \end{verbatim}}
 
 Finally, run this test on the resulting dynamic library to be sure the build worked correctly:
@@ -200,8 +216,8 @@ This should result in output like the following:
    @rpath/libgflags.2.3.dylib ...
    /usr/lib/libz.1.dylib ...
    /usr/lib/libbz2.1.0.dylib ...
-   /opt/lz4-1.10.0/lib/liblz4.1.dylib ...
-   /opt/zstd-1.5.7/lib/libzstd.1.dylib ...
+   /opt/lz4-1.12.0/lib/liblz4.1.dylib ...
+   /opt/zstd-1.6.0/lib/libzstd.1.dylib ...
    /usr/lib/libc++.1.dylib ...
    /usr/lib/libSystem.B.dylib ...
 .../librocksdb.«ver».dylib (architecture arm64):
@@ -209,8 +225,8 @@ This should result in output like the following:
    @rpath/libgflags.2.3.dylib ...
    /usr/lib/libz.1.dylib ...
    /usr/lib/libbz2.1.0.dylib ...
-   /opt/lz4-1.10.0/lib/liblz4.1.dylib ...
-   /opt/zstd-1.5.7/lib/libzstd.1.dylib ...
+   /opt/lz4-1.12.0/lib/liblz4.1.dylib ...
+   /opt/zstd-1.6.0/lib/libzstd.1.dylib ...
    /usr/lib/libc++.1.dylib ...
    /usr/lib/libSystem.B.dylib ...
 \end{verbatim}}
@@ -221,18 +237,22 @@ The main points to check for are (a) that the dynamic library contains two archi
 \subsection{Building RocksDB on Linux}
 \label{sec:BuildingRocksDBOnLinux}
 
-To build RocksDB on Linux, upgrade your gcc compiler to at least version 11 to get C++20 support. Next, use the package manager to install RocksDB's dependencies. On Ubuntu, this looks like so:
+To build RocksDB on Linux, ensure that your GCC compiler supports the C++20 standard (version 11 or later). Next, use the package manager to install RocksDB's dependencies. On Ubuntu, this looks like so (with line breaks added for readability):
 {\small\begin{verbatim}
-sudo apt install libgflags-dev libsnappy-dev zlib1g-dev libbz2-dev \
+sudo apt install libgflags-dev libsnappy-dev zlib1g-dev libbz2-dev
    liblz4-dev libzstd-dev libxxhash-dev
 \end{verbatim}}
 
 Now execute the following commands from the root directory of the expanded RocksDB release:
 
 {\small\begin{verbatim}
-make static_lib shared_lib PREFIX=/opt/rocksdb-«ver» \
+make static_lib PREFIX=/opt/rocksdb-«ver» SKIP_DEPENDS=1
+sudo make static_lib install PREFIX=/opt/rocksdb-«ver»
    SKIP_DEPENDS=1
-sudo make install PREFIX=/opt/rocksdb-«ver» SKIP_DEPENDS=1
+make clean
+make shared_lib PREFIX=/opt/rocksdb-«ver» SKIP_DEPENDS=1
+sudo make shared_lib install PREFIX=/opt/rocksdb-«ver»
+   SKIP_DEPENDS=1
 \end{verbatim}}
 
 Define the following environment variable so that the \ac{pmnt} build can find the headers and libraries:

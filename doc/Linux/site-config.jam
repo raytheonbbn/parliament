@@ -52,22 +52,22 @@ alias BoostAtomic
 	:	<include>$(BoostDir)
 	;
 
+alias BoostCharConv
+	:	# no sources
+	:	$(Boost64DyDbgLibPfx)charconv$(Boost64DyDbgLibSfx)
+		$(Boost64DyRlsLibPfx)charconv$(Boost64DyRlsLibSfx)
+		$(Boost64StDbgLibPfx)charconv$(Boost64StDbgLibSfx)
+		$(Boost64StRlsLibPfx)charconv$(Boost64StRlsLibSfx)
+	:	# no default build
+	:	<include>$(BoostDir)
+	;
+
 alias BoostChrono
 	:	# no sources
 	:	$(Boost64DyDbgLibPfx)chrono$(Boost64DyDbgLibSfx)
 		$(Boost64DyRlsLibPfx)chrono$(Boost64DyRlsLibSfx)
 		$(Boost64StDbgLibPfx)chrono$(Boost64StDbgLibSfx)
 		$(Boost64StRlsLibPfx)chrono$(Boost64StRlsLibSfx)
-	:	# no default build
-	:	<include>$(BoostDir)
-	;
-
-alias BoostContainer	# Used by Boost.JSON
-	:	# no sources
-	:	$(Boost64DyDbgLibPfx)container$(Boost64DyDbgLibSfx)
-		$(Boost64DyRlsLibPfx)container$(Boost64DyRlsLibSfx)
-		$(Boost64StDbgLibPfx)container$(Boost64StDbgLibSfx)
-		$(Boost64StRlsLibPfx)container$(Boost64StRlsLibSfx)
 	:	# no default build
 	:	<include>$(BoostDir)
 	;
@@ -168,7 +168,7 @@ alias JavaJNI
 
 alias rocksdb
 	:	# no sources
-	:	<link>shared:<source>$(rocksdbDir)/lib/librocksdb.so.11.1
+	:	<link>shared:<source>$(rocksdbDir)/lib/librocksdb.so.11.14
 		<link>static:<source>$(rocksdbDir)/lib/librocksdb.a
 	:	# no default build
 	:	<include>$(rocksdbDir)/include
